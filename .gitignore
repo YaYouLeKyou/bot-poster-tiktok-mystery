@@ -1,0 +1,13 @@
+# Fichiers d'environnement (clés API)
+.env
+
+# Fichiers temporaires
+temp_images/
+temp_audio.mp3
+
+# Fichiers vidéo générés
+*.mp4
+
+# Cache Python
+__pycache__/
+*.pyc

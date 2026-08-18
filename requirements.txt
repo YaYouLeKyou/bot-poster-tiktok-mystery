@@ -1,0 +1,6 @@
+groq
+edge-tts
+moviepy
+requests
+python-dotenv
+pillow
