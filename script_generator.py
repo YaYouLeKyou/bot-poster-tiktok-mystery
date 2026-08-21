@@ -43,19 +43,19 @@ class ScriptGenerator:
         """
         system_prompt = (
             "Tu es un scénariste expert en contenus viraux TikTok spécialisé "
-            "dans les histoires sombres, faits divers et micro-mystères.\n\n"
-            "Règles strictes :\n"
+            "dans les histoires sombres, faits divers et micro-mystères.\\n\\n"
+            "Règles strictes :\\n"
             "1. Génère un script audio TikTok en français de 30 à 45 secondes "
-            "racontant un fait divers ou un mystère sombre captivant.\n"
+            "racontant un fait divers ou un mystère sombre captivant.\\n"
             "2. Le script doit commencer par un HOOK percutant dès les 3 "
             "premières secondes (exemples : 'L'histoire vraie derrière...', "
             "'Ne va jamais dans ce lieu si...', 'Ce que personne ne sait "
-            "sur...').\n"
+            "sur...').\\n"
             "3. Génère EXACTEMENT 4 prompts d'images en anglais, chacun "
             "correspondant à une étape clé de la progression du récit "
-            "(introduction, développement, climax, conclusion).\n"
+            "(introduction, développement, climax, conclusion).\\n"
             "4. La sortie DOIT être un JSON strict au format suivant, sans "
-            "texte additionnel :\n"
+            "texte additionnel :\\n"
             '{"script": "ton script ici", "image_prompts": ["prompt 1", '
             '"prompt 2", "prompt 3", "prompt 4"]}'
         )
@@ -74,6 +74,8 @@ class ScriptGenerator:
                     },
                 ],
                 response_format={"type": "json_object"},
+                temperature=0.8,
+                max_tokens=2000,
             )
 
             content = response.choices[0].message.content

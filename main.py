@@ -19,6 +19,8 @@ from image_generator import ImageGenerator
 from script_generator import ScriptGenerator
 from tts_generator import TTSGenerator
 from video_editor import VideoEditor
+import tiktok_poster
+import grok_api
 
 # Chemins des fichiers temporaires
 TEMP_IMAGES_DIR = "temp_images"
@@ -79,6 +81,14 @@ async def main() -> None:
         print(f"✅ Vidéo générée avec succès : {output_path}")
         print("=" * 60)
 
+        # Étape 5 : Publication sur TikTok
+        print("\n[Étape 5/5] Publication sur TikTok...")
+        try:
+            tiktok_poster.upload_video(output_path)
+        except Exception as exc:
+            print(f"⚠️ Erreur lors de la publication TikTok : {exc}")
+            print("La vidéo reste disponible localement.")
+
     except Exception as exc:
         print(f"\n❌ Erreur lors de la génération : {exc}")
         raise
@@ -96,8 +106,12 @@ async def main() -> None:
 
         # Supprime le fichier audio temporaire
         if os.path.exists(TEMP_AUDIO_FILE):
-            os.remove(TEMP_AUDIO_FILE)
-            print(f"Fichier '{TEMP_AUDIO_FILE}' supprimé.")
+            try:
+                os.remove(TEMP_AUDIO_FILE)
+                print(f"Fichier '{TEMP_AUDIO_FILE}' supprimé.")
+            except PermissionError:
+                print(f"⚠️ Impossible de supprimer '{TEMP_AUDIO_FILE}' "
+                      "(fichier encore utilisé).")
 
 
 if __name__ == "__main__":

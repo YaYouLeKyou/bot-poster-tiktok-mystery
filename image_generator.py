@@ -62,8 +62,16 @@ class ImageGenerator:
             print(f"[ImageGenerator] Téléchargement de l'image {index + 1}/4...")
 
             try:
-                response = requests.get(url, timeout=60)
+                response = requests.get(url, timeout=120)
                 response.raise_for_status()
+
+                # Vérifie que la réponse est bien une image (et non une page HTML)
+                content_type = response.headers.get("content-type", "")
+                if not content_type.startswith("image/"):
+                    raise RuntimeError(
+                        f"Pollinations a renvoyé '{content_type}' au lieu d'une "
+                        f"image pour le prompt : {prompt}"
+                    )
 
                 # Chemin de sauvegarde de l'image
                 image_path = os.path.join("temp_images", f"image_{index}.jpg")

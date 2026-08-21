@@ -6,11 +6,7 @@ au format vertical 1080x1920 (format TikTok), avec un effet Ken Burns
 (zoom progressif) appliqué à chaque image.
 """
 
-from moviepy.editor import (
-    AudioFileClip,
-    ImageClip,
-    concatenate_videoclips,
-)
+from moviepy import (AudioFileClip, ImageClip, concatenate_videoclips)
 
 import config
 
@@ -37,8 +33,8 @@ class VideoEditor:
         """
         duration = clip.duration
 
-        # Applique le zoom via resize avec une fonction dépendante du temps
-        zoomed_clip = clip.resize(lambda t: 1 + zoom_ratio * (t / duration))
+        # Applique le zoom via resized avec une fonction dépendante du temps
+        zoomed_clip = clip.resized(lambda t: 1 + zoom_ratio * (t / duration))
 
         return zoomed_clip
 
@@ -72,6 +68,8 @@ class VideoEditor:
         """
         print("[VideoEditor] Démarrage du montage vidéo...")
 
+        audio_clip = None
+        final_video = None
         try:
             # 1. Charge l'audio et récupère sa durée
             audio_clip = AudioFileClip(audio_path)
@@ -87,14 +85,14 @@ class VideoEditor:
             clips = []
             for image_path in image_paths:
                 # Charge l'image en tant que clip
-                clip = ImageClip(image_path).set_duration(clip_duration)
+                clip = ImageClip(image_path).with_duration(clip_duration)
 
                 # Applique l'effet de zoom (Ken Burns)
                 clip = self.create_zoom_effect(clip)
 
                 # Recadre au format 1080x1920 (crop centré)
-                clip = clip.resize(height=config.VIDEO_HEIGHT)
-                clip = clip.crop(
+                clip = clip.resized(height=config.VIDEO_HEIGHT)
+                clip = clip.cropped(
                     x_center=clip.w / 2,
                     y_center=clip.h / 2,
                     width=config.VIDEO_WIDTH,
@@ -107,7 +105,7 @@ class VideoEditor:
             video_sequence = concatenate_videoclips(clips, method="compose")
 
             # 5. Ajoute l'audio à la vidéo
-            final_video = video_sequence.set_audio(audio_clip)
+            final_video = video_sequence.with_audio(audio_clip)
 
             # 6. Exporte la vidéo finale
             print(f"[VideoEditor] Export de la vidéo : {output_filename}")
@@ -118,12 +116,16 @@ class VideoEditor:
                 fps=config.VIDEO_FPS,
             )
 
-            # Libère les ressources
-            audio_clip.close()
-            final_video.close()
-
             print(f"[VideoEditor] Vidéo générée avec succès : {output_filename}")
             return output_filename
 
         except Exception as exc:
             raise RuntimeError(f"Erreur lors du montage vidéo : {exc}") from exc
+
+        finally:
+            # Libère les ressources (même en cas d'erreur, pour éviter les
+            # fichiers verrouillés sur Windows)
+            if audio_clip is not None:
+                audio_clip.close()
+            if final_video is not None:
+                final_video.close()
