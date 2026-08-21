@@ -1,0 +1,30 @@
+# Configuration de déploiement Render - Histoires Sombres & Micro-Mystères
+# Déploiement : créer un "Blueprint" sur https://dashboard.render.com en
+# pointant vers ce dépôt GitHub.
+
+services:
+  - type: web
+    name: tiktok-bot-myst
+    runtime: docker
+    plan: starter
+    region: frankfurt
+    # Health check : le cron externe peut aussi pinger cette URL
+    healthCheckPath: /
+    autoDeploy: true
+    envVars:
+      - key: CRON_SECRET
+        generateValue: true          # secret partagé pour protéger /publish
+      - key: ENABLE_SCHEDULER
+        value: "true"                # publication interne à 21h00 Europe/Paris
+      - key: GROQ_API_KEY
+        sync: false                  # à renseigner dans le dashboard Render
+      - key: TIKTOK_CLIENT_KEY
+        sync: false
+      - key: TIKTOK_CLIENT_SECRET
+        sync: false
+      - key: TIKTOK_REDIRECT_URI
+        sync: false
+      - key: TIKTOK_ACCESS_TOKEN
+        sync: false
+      - key: TIKTOK_REFRESH_TOKEN
+        sync: false

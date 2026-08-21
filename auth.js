@@ -18,7 +18,9 @@ function generatePKCE() {
 
 const CLIENT_KEY = process.env.TIKTOK_CLIENT_KEY;
 const CLIENT_SECRET = process.env.TIKTOK_CLIENT_SECRET;
-const REDIRECT_URI = 'https://proud-coats-heal.loca.lt/callback';
+// Le Redirect URI est lu depuis le fichier .env (TIKTOK_REDIRECT_URI)
+// pour éviter de modifier le code à chaque nouveau tunnel.
+const REDIRECT_URI = (process.env.TIKTOK_REDIRECT_URI || '').trim();
 app.get('/login', (req, res) => {
     const csrfState = Math.random().toString(36).substring(2);
     const pkce = generatePKCE();

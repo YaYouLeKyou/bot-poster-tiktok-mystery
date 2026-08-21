@@ -206,9 +206,10 @@ def upload_video(video_path: str, title: str = "") -> str:
 
 
 if __name__ == "__main__":
-    # Test rapide
+    # Test rapide : python tiktok_poster.py <video_path> [titre]
     import sys
     if len(sys.argv) > 1:
-        upload_video(sys.argv[1])
+        title = sys.argv[2] if len(sys.argv) > 2 else ""
+        upload_video(sys.argv[1], title)
     else:
-        print("Usage: python tiktok_poster.py <video_path>")
+        print("Usage: python tiktok_poster.py <video_path> [titre]")

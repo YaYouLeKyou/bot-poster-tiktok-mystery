@@ -4,3 +4,5 @@ moviepy
 requests
 python-dotenv
 pillow
+flask
+apscheduler
