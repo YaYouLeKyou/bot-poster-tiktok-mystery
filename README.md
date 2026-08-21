@@ -26,7 +26,8 @@ tiktok-bot-myst/
 ├── daily_post.py           # Pipeline quotidien (génération + publication)
 ├── server.py               # Serveur web Flask pour Render
 ├── Dockerfile              # Image Docker (Python + ffmpeg)
-└── render.yaml             # Configuration de déploiement Render
+├── render.yaml             # Configuration de déploiement Render (alternative)
+└── .github/workflows/daily_bot.yml  # Workflow GitHub Actions (gratuit)
 ```
 
 ## 🚀 Installation
@@ -85,9 +86,35 @@ Toutes les options sont modifiables dans `config.py` :
 | `TTS_VOICE` | `fr-FR-HenriNeural` | Voix de synthèse vocale |
 | `IMAGE_STYLE_SUFFIX` | Style sombre cinématique | Style visuel des images |
 
-## ☁️ Déploiement sur Render (publication quotidienne à 21h Paris)
+## ⏰ Automatisation quotidienne à 21h Paris — GitHub Actions (gratuit, recommandé)
 
-L'application est déployée sur [Render](https://render.com) en **Web Service** avec un **cron externe** qui ping l'endpoint de publication tous les soirs à **21h00 heure de Paris**.
+La publication quotidienne utilise **GitHub Actions** : zéro coût, pas de serveur à maintenir, pas de timeout.
+
+### 1. Ajouter les secrets GitHub
+
+Dans le dépôt GitHub : **Settings → Secrets and variables → Actions → New repository secret**, ajoutez :
+
+| Secret | Description |
+|--------|-------------|
+| `GROQ_API_KEY` | Clé API Groq |
+| `TIKTOK_CLIENT_KEY` | Client key TikTok |
+| `TIKTOK_CLIENT_SECRET` | Client secret TikTok |
+| `TIKTOK_REDIRECT_URI` | URI de redirection OAuth TikTok |
+| `TIKTOK_ACCESS_TOKEN` | Token d'accès TikTok |
+| `TIKTOK_REFRESH_TOKEN` | Refresh token TikTok |
+
+### 2. C'est tout !
+
+Le workflow `.github/workflows/daily_bot.yml` s'exécute automatiquement :
+- **Tous les jours à 21h00 heure de Paris** (crons UTC ajustés été/hiver avec garde anti-doublon lors des changements d'heure)
+- Lancement manuel possible : onglet **Actions → TikTok Bot Daily → Run workflow**
+- La vidéo générée est sauvegardée en **artefact** (7 jours) même si la publication échoue
+
+> ⚠️ Sur les dépôts publics, les workflows planifiés sont désactivés après 60 jours d'inactivité du dépôt. Poussez un commit ou relancez manuellement pour réactiver.
+
+## ☁️ Alternative : déploiement sur Render (web service)
+
+L'application peut aussi être déployée sur [Render](https://render.com) en **Web Service** avec un **cron externe** qui ping l'endpoint de publication tous les soirs à **21h00 heure de Paris**. *(Attention : le plan gratuit de Render peut basculer en payant selon l'usage.)*
 
 ### 1. Déployer le service
 
@@ -98,7 +125,7 @@ L'application est déployée sur [Render](https://render.com) en **Web Service**
    - `TIKTOK_CLIENT_KEY`, `TIKTOK_CLIENT_SECRET`, `TIKTOK_REDIRECT_URI`, `TIKTOK_ACCESS_TOKEN`, `TIKTOK_REFRESH_TOKEN`
 4. Récupérez la valeur générée de `CRON_SECRET` dans les **Environment** du service.
 
-### 2. Configurer le cron externe (ping quotidien)
+### Configurer le cron externe (ping quotidien)
 
 Sur [cron-job.org](https://cron-job.org) (ou tout service de cron HTTP) :
 
@@ -110,7 +137,7 @@ Sur [cron-job.org](https://cron-job.org) (ou tout service de cron HTTP) :
 
 > 💡 Le service embarque aussi un **planificateur interne** (APScheduler) qui déclenche la publication à 21h00 Europe/Paris en secours. Désactivez-le avec `ENABLE_SCHEDULER=false` si vous préférez ne dépendre que du cron externe.
 
-### 3. Endpoints disponibles
+### Endpoints disponibles
 
 | Endpoint | Description |
 |----------|-------------|
@@ -119,7 +146,7 @@ Sur [cron-job.org](https://cron-job.org) (ou tout service de cron HTTP) :
 | `GET/POST /publish` | Déclenche le pipeline (protégé par `CRON_SECRET`) |
 | `GET /status` | État du dernier run du pipeline |
 
-### 4. Exécution manuelle
+### Exécution manuelle
 
 ```bash
 curl -X POST "https://<votre-app>.onrender.com/publish" \
