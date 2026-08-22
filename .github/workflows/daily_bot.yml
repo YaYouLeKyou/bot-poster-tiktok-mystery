@@ -2,15 +2,10 @@ name: TikTok Bot Daily
 
 on:
   schedule:
-    # Publication tous les jours à 21h00 heure de Paris.
-    # GitHub Actions utilise UTC :
-    #   - Heure d'été (CEST, UTC+2)  -> 21h Paris = 19h UTC (mars à octobre)
-    #   - Heure d'hiver (CET, UTC+1) -> 21h Paris = 20h UTC (novembre à février)
-    # L'étape "Vérifier l'heure de Paris" évite tout doublon autour des
-    # changements d'heure (dernier dimanche de mars / octobre).
+    # 21h00 Paris (19h UTC en été, 20h UTC en hiver)
     - cron: '0 19 * 3-10 *'
     - cron: '0 20 * 11,12,1,2 *'
-  workflow_dispatch: # Permet de lancer manuellement depuis l'onglet Actions
+  workflow_dispatch: # Permet de lancer manuellement à tout moment
 
 jobs:
   run-bot:
@@ -24,29 +19,31 @@ jobs:
         with:
           python-version: '3.11'
 
+      - name: Installer FFmpeg (Système)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Verify ffmpeg
-        run: ffmpeg -version | head -n 1
-
-      - name: Vérifier l'heure de Paris (doit être 21h)
+      - name: Vérifier l'heure de Paris (pour le cron automatique)
         id: tzcheck
         run: |
           HOUR=$(TZ=Europe/Paris date +%H)
           echo "Heure actuelle à Paris : ${HOUR}h"
-          if [ "$HOUR" = "21" ]; then
+          # Si lancé manuellement (workflow_dispatch) OU s'il est 21h, on lance le bot
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "$HOUR" = "21" ]; then
             echo "skip=false" >> "$GITHUB_OUTPUT"
+            echo "✅ Condition validée : Lancement du bot."
           else
             echo "skip=true" >> "$GITHUB_OUTPUT"
-            echo "⏭️ Exécution ignorée (pas 21h à Paris, changement d'heure)."
+            echo "⏭️ Exécution ignorée (pas 21h à Paris)."
           fi
 
       - name: Run Bot
         if: steps.tzcheck.outputs.skip == 'false'
         env:
-          # Secrets à définir dans :
-          # Settings > Secrets and variables > Actions > New repository secret
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
           TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
@@ -56,9 +53,10 @@ jobs:
         run: python daily_post.py
 
       - name: Upload vidéo en artefact (si générée)
-        if: steps.tzcheck.outputs.skip == 'false'
+        if: always() && steps.tzcheck.outputs.skip == 'false'
         uses: actions/upload-artifact@v4
         with:
           name: tiktok-video
           path: tiktok_mystery.mp4
           retention-days: 7
+          if-no-files-found: ignore
