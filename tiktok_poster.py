@@ -121,6 +121,23 @@ class TikTokPoster:
 
         # Étape 1: Initialiser l'upload (obtenir l'URL d'upload)
         # Endpoint officiel : POST /v2/post/publish/video/init/
+        import json as _json
+        _payload = {
+                "post_info": {
+                    "title": title or config.TIKTOK_DEFAULT_TITLE,
+                    "privacy_level": config.TIKTOK_PRIVACY_LEVEL,
+                    "disable_duet": config.TIKTOK_DISABLE_DUET,
+                    "disable_stitch": config.TIKTOK_DISABLE_STITCH,
+                    "disable_comment": not config.TIKTOK_DISABLE_COMMENT,
+                },
+                "source_info": {
+                    "source": "FILE_UPLOAD",
+                    "video_size": file_size,
+                    "chunk_size": file_size,  # Upload en une seule fois pour fichiers < 100MB
+                    "total_chunk_count": 1,
+                },
+        }
+        print(f"[TikTokPoster] Payload init : {_json.dumps(_payload)}")
         init_response = self._make_authenticated_request(
             "POST",
             "/post/publish/video/init/",

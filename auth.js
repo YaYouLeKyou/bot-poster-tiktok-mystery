@@ -40,7 +40,14 @@ app.get('/login', (req, res) => {
 
 app.get('/callback', async (req, res) => {
     const { code } = req.query;
-    if (!code) return res.send('Erreur: Pas de code reçu.');
+    if (!code) {
+        // Affiche l'erreur exacte renvoyée par TikTok (ex: access_denied, scope non autorisé...)
+        console.log('❌ Callback sans code. Paramètres reçus :', JSON.stringify(req.query, null, 2));
+        return res.send(
+            '<h1>Erreur: Pas de code reçu.</h1>' +
+            '<pre>' + JSON.stringify(req.query, null, 2) + '</pre>'
+        );
+    }
 
     try {
         const response = await axios.post(
