@@ -14,3 +14,8 @@ __pycache__/
 
 # Dépendances Node
 node_modules/
+
+# Logs locaux (serveur d'auth, tunnels)
+*.log
+*.err
+logs/
